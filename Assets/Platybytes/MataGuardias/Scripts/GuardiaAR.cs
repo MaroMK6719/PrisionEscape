@@ -44,7 +44,7 @@ namespace Platybytes.Guardias
             g.toquesRestantes = esJefe ? 2 : 1;
             g.tiempoAntesDeAvisar = tiempoAntesDeAvisar;
             g.tiempoDeAviso = tiempoDeAviso;
-            g.velocidad = esJefe ? 0.03f : 0.05f; // metros por segundo
+            g.velocidad = esJefe ? 0.045f : 0.075f; // metros por segundo (se mueven: cuesta más acertar)
             g.ConstruirModelo();
             g.ElegirDestino();
             return g;

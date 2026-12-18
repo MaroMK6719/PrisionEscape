@@ -28,8 +28,11 @@ namespace Platybytes.Llave
 
         // Control por inclinación
         const float Fuerza = 22f;            // empuje máximo sobre la bola
-        const float Sensibilidad = 2.2f;     // cuanto más alto, menos hay que inclinar
-        const float ZonaMuerta = 0.03f;      // ignora temblores pequeños de la mano
+        // Se mide la inclinación en GRADOS respecto a la postura inicial, así inclinar hacia un lado
+        // o hacia el otro cuesta exactamente lo mismo, sujetes el móvil plano o inclinado hacia ti.
+        const float AnguloMaximo = 20f;      // grados de inclinación para la fuerza máxima (más bajo = más sensible)
+        const float ZonaMuerta = 2f;         // grados que se ignoran (temblores pequeños de la mano)
+        const float Suavizado = 15f;         // filtro contra los saltos del acelerómetro (más alto = responde más rápido)
         static readonly bool InvertirX = false;  // por si en algún móvil los ejes salen al revés
         static readonly bool InvertirY = false;
 
@@ -49,7 +52,9 @@ namespace Platybytes.Llave
         float tiempoRestante;
         bool jugando;
         bool terminado;
-        Vector2 inclinacionNeutra;
+        float alabeoNeutro;                  // inclinación izquierda-derecha de la postura inicial (grados)
+        float cabeceoNeutro;                 // inclinación hacia ti / hacia fuera de la postura inicial (grados)
+        Vector2 inclinacionSuavizada;
         bool calibrado;
 
         // Valores globales que este minijuego cambia y devuelve al salir (para no afectar a los demás)
@@ -106,6 +111,17 @@ namespace Platybytes.Llave
             MostrarMensaje("¡INCLINA!", Paleta.Recompensa);
             yield return new WaitForSeconds(1.2f);
             OcultarMensaje();
+
+            // Antes de calibrar se espera a que la pantalla ya esté en horizontal: si no, los ejes del
+            // acelerómetro todavía son los de vertical y la calibración queda torcida hacia un lado.
+            float espera = 0f;
+            while (Screen.width < Screen.height && espera < 2f)
+            {
+                espera += Time.deltaTime;
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.1f);
+
             Calibrar(); // la postura con la que se sujeta el móvil al empezar es la "posición neutra"
             bola.Activar();
             jugando = true;
@@ -140,22 +156,55 @@ namespace Platybytes.Llave
             if (Accelerometer.current != null)
             {
                 Vector3 a = Accelerometer.current.acceleration.ReadValue();
-                inclinacionNeutra = new Vector2(a.x, a.y);
+                if (a.sqrMagnitude < 0.01f) return; // el sensor aún no da datos
+                alabeoNeutro = Alabeo(a);
+                cabeceoNeutro = Cabeceo(a);
+                inclinacionSuavizada = Vector2.zero;
                 calibrado = true;
             }
+        }
+
+        // Ángulo izquierda-derecha del móvil, en grados (0 = sin inclinar hacia los lados)
+        static float Alabeo(Vector3 a)
+        {
+            Vector3 g = a.normalized;
+            return Mathf.Asin(Mathf.Clamp(g.x, -1f, 1f)) * Mathf.Rad2Deg;
+        }
+
+        // Ángulo hacia ti / hacia fuera, en grados (0 = pantalla mirando al techo)
+        static float Cabeceo(Vector3 a)
+        {
+            return Mathf.Atan2(a.y, -a.z) * Mathf.Rad2Deg;
+        }
+
+        // Convierte los grados en un valor de -1 a 1, con zona muerta
+        static float AFuerza(float grados)
+        {
+            if (Mathf.Abs(grados) < ZonaMuerta) return 0f;
+            float sinZona = (Mathf.Abs(grados) - ZonaMuerta) / (AnguloMaximo - ZonaMuerta);
+            return Mathf.Sign(grados) * Mathf.Clamp01(sinZona);
         }
 
         Vector2 LeerInclinacion()
         {
             Vector2 valor = Vector2.zero;
 
+            if (Accelerometer.current != null && !calibrado) Calibrar();
+
             if (Accelerometer.current != null && calibrado)
             {
                 Vector3 a = Accelerometer.current.acceleration.ReadValue();
-                valor = (new Vector2(a.x, a.y) - inclinacionNeutra) * Sensibilidad;
+                if (a.sqrMagnitude > 0.01f)
+                {
+                    float x = AFuerza(Mathf.DeltaAngle(alabeoNeutro, Alabeo(a)));
+                    float y = AFuerza(Mathf.DeltaAngle(cabeceoNeutro, Cabeceo(a)));
+                    Vector2 lectura = new Vector2(x, y);
+                    float t = 1f - Mathf.Exp(-Suavizado * Time.deltaTime);
+                    inclinacionSuavizada = Vector2.Lerp(inclinacionSuavizada, lectura, t);
+                }
+                valor = inclinacionSuavizada;
                 if (InvertirX) valor.x = -valor.x;
                 if (InvertirY) valor.y = -valor.y;
-                if (valor.magnitude < ZonaMuerta) valor = Vector2.zero;
             }
 
             // Teclado para probar en el ordenador (tiene prioridad si se pulsa)

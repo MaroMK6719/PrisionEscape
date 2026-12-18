@@ -28,13 +28,14 @@ namespace Platybytes.Guardias
         // ---------------- Ajustes de diseño (GDD 6.4) ----------------
         const float Duracion = 45f;
         const float RadioPatio = 0.25f;            // metros
-        const float IntervaloInicial = 1.8f;       // segundos entre guardias al principio
-        const float IntervaloFinal = 0.7f;         // ... y al final
-        const int MaxGuardiasInicial = 2;          // guardias a la vez al principio
-        const int MaxGuardiasFinal = 5;            // ... y al final
-        const float ProbJefeFinal = 0.35f;         // probabilidad de jefe al final (al principio 0)
-        const float AvisoInicial = 1.6f;           // segundos que dura el "!" antes del disparo
-        const float AvisoFinal = 0.9f;
+        const float IntervaloInicial = 1.2f;       // segundos entre guardias al principio
+        const float IntervaloFinal = 0.45f;        // ... y al final
+        const int MaxGuardiasInicial = 3;          // guardias a la vez al principio
+        const int MaxGuardiasFinal = 7;            // ... y al final
+        const float ProbJefeInicial = 0.1f;        // probabilidad de jefe al principio
+        const float ProbJefeFinal = 0.5f;          // ... y al final
+        const float AvisoInicial = 1.2f;           // segundos que dura el "!" antes del disparo
+        const float AvisoFinal = 0.6f;
 
         enum Fase { Colocando, Instruccion, Jugando, Terminado }
 
@@ -232,9 +233,9 @@ namespace Platybytes.Guardias
             relojAparicion = Mathf.Lerp(IntervaloInicial, IntervaloFinal, d);
             Vector2 punto = Random.insideUnitCircle * RadioPatio * 0.75f;
             Vector3 posicion = centroPatio + new Vector3(punto.x, 0, punto.y);
-            bool jefe = Random.value < ProbJefeFinal * d;
-            float antesDeAvisar = Random.Range(1.2f, 2.8f) * Mathf.Lerp(1f, 0.6f, d);
-            float aviso = Mathf.Lerp(AvisoInicial, AvisoFinal, d) * (jefe ? 1.3f : 1f);
+            bool jefe = Random.value < Mathf.Lerp(ProbJefeInicial, ProbJefeFinal, d);
+            float antesDeAvisar = Random.Range(0.8f, 2.2f) * Mathf.Lerp(1f, 0.5f, d);
+            float aviso = Mathf.Lerp(AvisoInicial, AvisoFinal, d) * (jefe ? 1.15f : 1f);
             guardias.Add(GuardiaAR.Crear(this, posicion, centroPatio, RadioPatio, jefe, antesDeAvisar, aviso));
         }
 
