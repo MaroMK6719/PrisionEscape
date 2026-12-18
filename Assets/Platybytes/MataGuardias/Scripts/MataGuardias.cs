@@ -59,6 +59,9 @@ namespace Platybytes.Guardias
         ARRaycastManager raycastManager;
         static readonly List<ARRaycastHit> impactos = new List<ARRaycastHit>();
         GameObject indicador;
+        float relojColocacion;
+        Button botonSinAR;
+        const float EsperaBotonSinAR = 8f;   // segundos buscando mesa antes de ofrecer jugar sin AR
 #endif
 
         // ---------------- Inicio ----------------
@@ -108,15 +111,33 @@ namespace Platybytes.Guardias
             }
             else
             {
-                // Sin AR: se apagan la sesión y el XR Origin para usar la cámara de la simulación
-                ARSession sesion = FindFirstObjectByType<ARSession>();
-                if (sesion != null) sesion.gameObject.SetActive(false);
-                XROrigin origen = FindFirstObjectByType<XROrigin>();
-                if (origen != null) origen.gameObject.SetActive(false);
+                ApagarAR();
             }
 #endif
             yield break;
         }
+
+#if PLATYBYTES_AR
+        // Sin AR: se apagan la sesión y el XR Origin para usar la cámara de la simulación
+        void ApagarAR()
+        {
+            ARSession sesion = FindFirstObjectByType<ARSession>();
+            if (sesion != null) sesion.gameObject.SetActive(false);
+            XROrigin origen = FindFirstObjectByType<XROrigin>();
+            if (origen != null) origen.gameObject.SetActive(false);
+        }
+
+        // Si la cámara no arranca o no se encuentra ninguna mesa, se puede seguir jugando sobre la mesa virtual
+        void CambiarASimulacion()
+        {
+            modoAR = false;
+            if (indicador != null) indicador.SetActive(false);
+            if (botonSinAR != null) Destroy(botonSinAR.gameObject);
+            ApagarAR();
+            PrepararSimulacion();
+            ColocarPatio(Vector3.zero);
+        }
+#endif
 
         void PrepararSimulacion()
         {
@@ -414,6 +435,7 @@ namespace Platybytes.Guardias
             // Ayuda y granada abajo
             UIRapida.Caja(raiz, new Color(0.12f, 0.12f, 0.12f, 0.6f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(1080, 260));
             textoAyuda = UIRapida.Texto(raiz, "", 40, Color.white, new Vector2(0.5f, 0f), new Vector2(0, 90), new Vector2(1000, 160));
+            textoAyuda.supportRichText = true;
             textoGas = UIRapida.Texto(raiz, "", 40, UIRapida.Verde, new Vector2(0.5f, 0f), new Vector2(0, 20), new Vector2(1000, 60));
 
             destello = UIRapida.PantallaCompleta(raiz, new Color(0.9f, 0.22f, 0.27f, 0f));
@@ -490,6 +512,18 @@ namespace Platybytes.Guardias
 
         void ActualizarColocacion()
         {
+            // Diagnóstico en pantalla: si la cámara sale en negro, aquí se ve por qué
+            relojColocacion += Time.deltaTime;
+            string estado = ARSession.state.ToString();
+            if (ARSession.state == ARSessionState.SessionInitializing) estado += " (" + ARSession.notTrackingReason + ")";
+            textoAyuda.text = "Apunta a una mesa o al suelo,\nmueve un poco el móvil y toca la pantalla\npara colocar el patio\n<size=30>Estado AR: " + estado + "</size>";
+
+            if (botonSinAR == null && relojColocacion > EsperaBotonSinAR)
+            {
+                botonSinAR = UIRapida.Boton(canvas.transform, "JUGAR SIN AR", new Color(0.23f, 0.25f, 0.28f, 0.95f), Color.white,
+                    new Vector2(0, -560), new Vector2(620, 140), CambiarASimulacion);
+            }
+
             // Se busca una superficie en el centro de la pantalla
             Vector2 centro = new Vector2(Screen.width / 2f, Screen.height / 2f);
             bool hay = raycastManager.Raycast(centro, impactos, TrackableType.PlaneWithinPolygon);
@@ -500,7 +534,11 @@ namespace Platybytes.Guardias
             indicador.transform.position = pose.position;
 
             bool toque = Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
-            if (toque) ColocarPatio(pose.position);
+            if (toque)
+            {
+                if (botonSinAR != null) Destroy(botonSinAR.gameObject);
+                ColocarPatio(pose.position);
+            }
         }
 #endif
     }
