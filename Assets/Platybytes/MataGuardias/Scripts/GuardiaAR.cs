@@ -9,6 +9,9 @@ namespace Platybytes.Guardias
     {
         enum Estado { Caminando, Avisando, Noqueado }
 
+        // Tamaño del guardia: 1 = unos 9 cm de alto; 2.2 = unos 20 cm, bien visible sobre una mesa
+        public const float Escala = 2.2f;
+
         MataGuardias juego;
         Vector3 centroPatio;
         float radioPatio;
@@ -36,6 +39,7 @@ namespace Platybytes.Guardias
         {
             GameObject go = new GameObject(esJefe ? "Jefe de turno" : "Guardia");
             go.transform.position = posicion;
+            go.transform.localScale = Vector3.one * Escala; // todo el guardia (y su "!") se ve más grande
             GuardiaAR g = go.AddComponent<GuardiaAR>();
             g.juego = juego;
             g.centroPatio = centroPatio;
@@ -44,7 +48,7 @@ namespace Platybytes.Guardias
             g.toquesRestantes = esJefe ? 2 : 1;
             g.tiempoAntesDeAvisar = tiempoAntesDeAvisar;
             g.tiempoDeAviso = tiempoDeAviso;
-            g.velocidad = esJefe ? 0.045f : 0.075f; // metros por segundo (se mueven: cuesta más acertar)
+            g.velocidad = esJefe ? 0.06f : 0.1f; // metros por segundo (se mueven: cuesta más acertar)
             g.ConstruirModelo();
             g.ElegirDestino();
             return g;
@@ -81,7 +85,7 @@ namespace Platybytes.Guardias
             p.transform.SetParent(cuerpo, false);
             p.transform.localPosition = posicion;
             p.transform.localScale = escala;
-            p.GetComponent<Renderer>().material.color = color;
+            Materiales.Pintar(p, color);
         }
 
         // ---------------- Comportamiento ----------------

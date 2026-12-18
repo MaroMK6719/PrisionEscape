@@ -27,14 +27,14 @@ namespace Platybytes.Guardias
     {
         // ---------------- Ajustes de diseño (GDD 6.4) ----------------
         const float Duracion = 45f;
-        const float RadioPatio = 0.25f;            // metros
+        const float RadioPatio = 0.4f;             // metros
         const float IntervaloInicial = 1.2f;       // segundos entre guardias al principio
         const float IntervaloFinal = 0.45f;        // ... y al final
-        const int MaxGuardiasInicial = 3;          // guardias a la vez al principio
+        const int MaxGuardiasInicial = 2;          // guardias a la vez al principio
         const int MaxGuardiasFinal = 7;            // ... y al final
         const float ProbJefeInicial = 0.1f;        // probabilidad de jefe al principio
         const float ProbJefeFinal = 0.5f;          // ... y al final
-        const float AvisoInicial = 1.2f;           // segundos que dura el "!" antes del disparo
+        const float AvisoInicial = 1.4f;           // segundos que dura el "!" antes del disparo
         const float AvisoFinal = 0.6f;
 
         enum Fase { Colocando, Instruccion, Jugando, Terminado }
@@ -148,15 +148,15 @@ namespace Platybytes.Guardias
             camara.backgroundColor = new Color32(35, 38, 43, 255);
             camara.nearClipPlane = 0.01f;
             camara.fieldOfView = 60f;
-            go.transform.position = new Vector3(0, 0.42f, -0.48f);
-            go.transform.LookAt(new Vector3(0, 0, 0.04f));
+            go.transform.position = new Vector3(0, 0.75f, -0.85f);
+            go.transform.LookAt(new Vector3(0, 0, 0.06f));
 
             // Mesa virtual de madera bajo el patio
             GameObject mesa = GameObject.CreatePrimitive(PrimitiveType.Cube);
             mesa.name = "Mesa virtual";
             mesa.transform.position = new Vector3(0, -0.02f, 0.1f);
-            mesa.transform.localScale = new Vector3(1.2f, 0.04f, 0.9f);
-            mesa.GetComponent<Renderer>().material.color = new Color32(122, 86, 56, 255);
+            mesa.transform.localScale = new Vector3(2f, 0.04f, 1.5f);
+            Materiales.Pintar(mesa, new Color32(122, 86, 56, 255));
             Destroy(mesa.GetComponent<Collider>());
         }
 
@@ -178,7 +178,7 @@ namespace Platybytes.Guardias
             suelo.name = "Patio";
             suelo.transform.position = centro + new Vector3(0, 0.001f, 0);
             suelo.transform.localScale = new Vector3(RadioPatio * 2f, 0.001f, RadioPatio * 2f);
-            suelo.GetComponent<Renderer>().material.color = new Color32(217, 217, 217, 255);
+            Materiales.Pintar(suelo, new Color32(217, 217, 217, 255));
             Destroy(suelo.GetComponent<Collider>());
 
             for (int i = 0; i < 16; i++)
@@ -189,7 +189,7 @@ namespace Platybytes.Guardias
                 muro.transform.position = centro + new Vector3(Mathf.Cos(angulo), 0, Mathf.Sin(angulo)) * RadioPatio + new Vector3(0, 0.01f, 0);
                 muro.transform.rotation = Quaternion.Euler(0, -angulo * Mathf.Rad2Deg, 0);
                 muro.transform.localScale = new Vector3(0.008f, 0.02f, RadioPatio * 0.42f);
-                muro.GetComponent<Renderer>().material.color = UIRapida.Oscuro;
+                Materiales.Pintar(muro, UIRapida.Oscuro);
                 Destroy(muro.GetComponent<Collider>());
             }
 
@@ -255,7 +255,7 @@ namespace Platybytes.Guardias
             Vector2 punto = Random.insideUnitCircle * RadioPatio * 0.75f;
             Vector3 posicion = centroPatio + new Vector3(punto.x, 0, punto.y);
             bool jefe = Random.value < Mathf.Lerp(ProbJefeInicial, ProbJefeFinal, d);
-            float antesDeAvisar = Random.Range(0.8f, 2.2f) * Mathf.Lerp(1f, 0.5f, d);
+            float antesDeAvisar = Random.Range(1.2f, 2.4f) * Mathf.Lerp(1f, 0.5f, d);
             float aviso = Mathf.Lerp(AvisoInicial, AvisoFinal, d) * (jefe ? 1.15f : 1f);
             guardias.Add(GuardiaAR.Crear(this, posicion, centroPatio, RadioPatio, jefe, antesDeAvisar, aviso));
         }
@@ -346,7 +346,7 @@ namespace Platybytes.Guardias
             {
                 GameObject b = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 Destroy(b.GetComponent<Collider>());
-                b.GetComponent<Renderer>().material.color = new Color32(170, 190, 160, 255);
+                Materiales.Pintar(b, new Color32(170, 190, 160, 255));
                 b.transform.position = centroPatio + new Vector3(0, 0.03f, 0);
                 bolas.Add(b.transform);
             }
@@ -376,6 +376,7 @@ namespace Platybytes.Guardias
             // "¡BOOM!" de dibujos animados donde estaba el guardia
             GameObject boom = new GameObject("Boom");
             boom.transform.position = guardia.transform.position;
+            boom.transform.localScale = Vector3.one * GuardiaAR.Escala;
             UIRapida.TextoFlotante(boom.transform, "¡BOOM!", UIRapida.Rojo, 0.08f);
             Destroy(boom, 0.8f);
 
@@ -506,7 +507,7 @@ namespace Platybytes.Guardias
             indicador.name = "Indicador";
             Destroy(indicador.GetComponent<Collider>());
             indicador.transform.localScale = new Vector3(RadioPatio * 2f, 0.001f, RadioPatio * 2f);
-            indicador.GetComponent<Renderer>().material.color = UIRapida.Amarillo;
+            Materiales.Pintar(indicador, UIRapida.Amarillo);
             indicador.SetActive(false);
         }
 
