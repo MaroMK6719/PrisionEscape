@@ -1,0 +1,26 @@
+{
+    "name": "Platybytes.MataGuardias",
+    "rootNamespace": "",
+    "references": [
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.XR.ARFoundation",
+        "Unity.XR.ARSubsystems",
+        "Unity.XR.CoreUtils"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.xr.arfoundation",
+            "expression": "6.0.0",
+            "define": "PLATYBYTES_AR"
+        }
+    ],
+    "noEngineReferences": false
+}

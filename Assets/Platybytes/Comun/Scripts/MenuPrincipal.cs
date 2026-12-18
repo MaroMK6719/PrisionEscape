@@ -51,10 +51,12 @@ namespace Platybytes.Comun
             Texto("Probar una prueba suelta", 38, new Color(1, 1, 1, 0.7f), new Vector2(0, -130), new Vector2(1000, 60));
             Boton("1 · Press the Button!", Gris, Color.white, 52, new Vector2(0, -240), new Vector2(760, 140),
                 () => FlujoPartida.ProbarMinijuego(FlujoPartida.EscenaPressTheButton));
-            Boton("2 · Rescata la llave", Gris, Color.white, 52, new Vector2(0, -400), new Vector2(760, 140),
+            Boton("2 · Rescata la llave", Gris, Color.white, 52, new Vector2(0, -390), new Vector2(760, 140),
                 () => FlujoPartida.ProbarMinijuego(FlujoPartida.EscenaRescataLaLlave));
+            Boton("3 · Mata Guardias (AR)", Gris, Color.white, 52, new Vector2(0, -540), new Vector2(760, 140),
+                () => FlujoPartida.ProbarMinijuego(FlujoPartida.EscenaMataGuardias));
 
-            Boton("SALIR", Oscuro, Color.white, 48, new Vector2(0, -640), new Vector2(420, 120), Salir);
+            Boton("SALIR", Oscuro, Color.white, 48, new Vector2(0, -740), new Vector2(420, 110), Salir);
         }
 
         void Salir()

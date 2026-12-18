@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Platybytes.Guardias;
 using Platybytes.Llave;
 using Platybytes.Minijuegos;
 
@@ -8,7 +9,7 @@ namespace Platybytes.Comun
 {
     // Lleva la partida completa: el orden de las pruebas, las 3 vidas compartidas y los puntos totales.
     //
-    // Orden: Menú -> Press the Button! -> Rescata la llave -> Menú (con el resultado).
+    // Orden: Menú -> Press the Button! -> Rescata la llave -> Mata Guardias AR -> Menú (con el resultado).
     // Se crea al pulsar JUGAR y desaparece al acabar la partida. Si se abre un minijuego directamente
     // (o con los botones de "Probar"), no existe y cada minijuego funciona solo, en modo de prueba.
     public class FlujoPartida : MonoBehaviour
@@ -17,6 +18,7 @@ namespace Platybytes.Comun
         public const string EscenaMenu = "Menu";
         public const string EscenaPressTheButton = "PressTheButton";
         public const string EscenaRescataLaLlave = "RescataLaLlave";
+        public const string EscenaMataGuardias = "MataGuardias";
 
         public const int VidasIniciales = 3;
         const string ClaveRecord = "PrisonEscape.Record";
@@ -62,6 +64,7 @@ namespace Platybytes.Comun
             if (instancia != null) Destroy(instancia.gameObject);
             instancia = null;
             ConexionPartida.Vidas = VidasIniciales;
+            ConexionMataGuardias.Vidas = VidasIniciales;
             Cargar(escena);
         }
 
@@ -78,12 +81,14 @@ namespace Platybytes.Comun
         {
             SceneManager.sceneLoaded += AlCargarEscena;
             ConexionPartida.AlTerminar += AlTerminarRescataLaLlave;
+            ConexionMataGuardias.AlTerminar += AlTerminarMataGuardias;
         }
 
         void OnDisable()
         {
             SceneManager.sceneLoaded -= AlCargarEscena;
             ConexionPartida.AlTerminar -= AlTerminarRescataLaLlave;
+            ConexionMataGuardias.AlTerminar -= AlTerminarMataGuardias;
         }
 
         void AlCargarEscena(Scene escena, LoadSceneMode modo)
@@ -106,6 +111,10 @@ namespace Platybytes.Comun
             {
                 // Le pasamos al laberinto las vidas que le quedan al jugador
                 ConexionPartida.Vidas = vidas;
+            }
+            else if (escena.name == EscenaMataGuardias)
+            {
+                ConexionMataGuardias.Vidas = vidas;
             }
         }
 
@@ -143,11 +152,31 @@ namespace Platybytes.Comun
 
             if (superado)
             {
-                TerminarPartida(true);
+                Cargar(EscenaMataGuardias); // siguiente prueba
             }
             else if (vidas > 0)
             {
                 Cargar(EscenaRescataLaLlave); // repetir la prueba con las vidas que quedan
+            }
+            else
+            {
+                TerminarPartida(false);
+            }
+        }
+
+        // Prueba 3: Mata Guardias AR
+        void AlTerminarMataGuardias(bool superado, int puntosPrueba)
+        {
+            vidas = ConexionMataGuardias.Vidas; // cada disparo de un guardia quita una vida
+            puntos += puntosPrueba;
+
+            if (superado)
+            {
+                TerminarPartida(true);
+            }
+            else if (vidas > 0)
+            {
+                Cargar(EscenaMataGuardias); // repetir la prueba con las vidas que quedan
             }
             else
             {
