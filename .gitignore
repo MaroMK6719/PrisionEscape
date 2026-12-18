@@ -36,3 +36,6 @@ Thumbs.db
 # Visual Studio Code
 .vscode/
 *.slnx
+
+# Temporales de Unity
+.utmp/
