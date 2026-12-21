@@ -33,6 +33,11 @@ namespace Platybytes.Llave
         const float AnguloMaximo = 12f;      // grados de inclinación para la fuerza máxima (más bajo = más sensible)
         const float ZonaMuerta = 1f;         // grados que se ignoran (temblores pequeños de la mano)
         const float Suavizado = 15f;         // filtro contra los saltos del acelerómetro (más alto = responde más rápido)
+
+        // Postura neutra fija: la bola se queda quieta con el móvil en horizontal, inclinado hacia ti
+        // como se sujeta normalmente. Así no hace falta calibrar. El botón CALIBRAR sigue disponible.
+        const float InclinacionHaciaTi = 30f; // grados (0 = móvil plano sobre la mesa)
+        static readonly bool CalibrarAlEmpezar = false; // true = usar la postura con la que se empieza, como antes
         static readonly bool InvertirX = false;  // por si en algún móvil los ejes salen al revés
         static readonly bool InvertirY = false;
 
@@ -122,7 +127,8 @@ namespace Platybytes.Llave
             }
             yield return new WaitForSeconds(0.1f);
 
-            Calibrar(); // la postura con la que se sujeta el móvil al empezar es la "posición neutra"
+            if (CalibrarAlEmpezar) Calibrar();
+            else UsarPosturaFija();
             bola.Activar();
             jugando = true;
         }
@@ -150,6 +156,15 @@ namespace Platybytes.Llave
         }
 
         // ---------------- Entrada ----------------
+
+        void UsarPosturaFija()
+        {
+            alabeoNeutro = 0f;
+            // Con la pantalla inclinada hacia el jugador, la gravedad apunta hacia abajo de la pantalla (eje Y negativo)
+            cabeceoNeutro = -InclinacionHaciaTi;
+            inclinacionSuavizada = Vector2.zero;
+            calibrado = true;
+        }
 
         void Calibrar()
         {
