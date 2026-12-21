@@ -27,11 +27,11 @@ namespace Platybytes.Llave
         static readonly bool TiempoAgotadoQuitaTodasLasVidas = true;
 
         // Control por inclinación
-        const float Fuerza = 22f;            // empuje máximo sobre la bola
+        const float Fuerza = 30f;            // empuje máximo sobre la bola
         // Se mide la inclinación en GRADOS respecto a la postura inicial, así inclinar hacia un lado
         // o hacia el otro cuesta exactamente lo mismo, sujetes el móvil plano o inclinado hacia ti.
-        const float AnguloMaximo = 20f;      // grados de inclinación para la fuerza máxima (más bajo = más sensible)
-        const float ZonaMuerta = 2f;         // grados que se ignoran (temblores pequeños de la mano)
+        const float AnguloMaximo = 12f;      // grados de inclinación para la fuerza máxima (más bajo = más sensible)
+        const float ZonaMuerta = 1f;         // grados que se ignoran (temblores pequeños de la mano)
         const float Suavizado = 15f;         // filtro contra los saltos del acelerómetro (más alto = responde más rápido)
         static readonly bool InvertirX = false;  // por si en algún móvil los ejes salen al revés
         static readonly bool InvertirY = false;
@@ -181,8 +181,9 @@ namespace Platybytes.Llave
         static float AFuerza(float grados)
         {
             if (Mathf.Abs(grados) < ZonaMuerta) return 0f;
-            float sinZona = (Mathf.Abs(grados) - ZonaMuerta) / (AnguloMaximo - ZonaMuerta);
-            return Mathf.Sign(grados) * Mathf.Clamp01(sinZona);
+            float sinZona = Mathf.Clamp01((Mathf.Abs(grados) - ZonaMuerta) / (AnguloMaximo - ZonaMuerta));
+            // Curva suave: las inclinaciones pequeñas ya mueven bien la bola, sin perder precisión
+            return Mathf.Sign(grados) * Mathf.Pow(sinZona, 0.7f);
         }
 
         Vector2 LeerInclinacion()

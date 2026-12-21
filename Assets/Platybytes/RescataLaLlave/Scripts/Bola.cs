@@ -7,9 +7,9 @@ namespace Platybytes.Llave
     [RequireComponent(typeof(SpriteRenderer))]
     public class Bola : MonoBehaviour
     {
-        const float RozamientoNormal = 0.8f;
+        const float RozamientoNormal = 0.6f;
         const float RozamientoPegajoso = 14f;   // al tocar una pared pegajosa la bola casi se para
-        const float VelocidadMaxima = 8f;
+        const float VelocidadMaxima = 9f;
         const float EmpujeRebote = 7f;
         const float EmpujeGolpe = 6f;
         const float TiempoInvulnerable = 1f;
