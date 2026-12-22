@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Platybytes.Drones;
 using Platybytes.Guardias;
 using Platybytes.Llave;
 using Platybytes.Minijuegos;
@@ -9,7 +10,9 @@ namespace Platybytes.Comun
 {
     // Lleva la partida completa: el orden de las pruebas, las 3 vidas compartidas y los puntos totales.
     //
-    // Orden: Menú -> Press the Button! -> Rescata la llave -> Mata Guardias AR -> Menú (con el resultado).
+    // Orden de la historia (GDD): Menú -> 1. Press the Button! (abrir la celda) -> 2. Rescata la llave (llave del tejado)
+    // -> 3. Peta Drones VR (drones del perímetro) -> 4. Mata Guardias AR (torre de control) -> 5. Prison Run (huida) -> Menú.
+    // Prison Run todavía no existe: mientras no esté en la build, la partida termina tras Mata Guardias.
     // Se crea al pulsar JUGAR y desaparece al acabar la partida. Si se abre un minijuego directamente
     // (o con los botones de "Probar"), no existe y cada minijuego funciona solo, en modo de prueba.
     public class FlujoPartida : MonoBehaviour
@@ -18,7 +21,9 @@ namespace Platybytes.Comun
         public const string EscenaMenu = "Menu";
         public const string EscenaPressTheButton = "PressTheButton";
         public const string EscenaRescataLaLlave = "RescataLaLlave";
+        public const string EscenaPetaDrones = "PetaDrones";
         public const string EscenaMataGuardias = "MataGuardias";
+        public const string EscenaPrisonRun = "PrisonRun";
 
         public const int VidasIniciales = 3;
         const string ClaveRecord = "PrisonEscape.Record";
@@ -64,6 +69,7 @@ namespace Platybytes.Comun
             if (instancia != null) Destroy(instancia.gameObject);
             instancia = null;
             ConexionPartida.Vidas = VidasIniciales;
+            ConexionPetaDrones.Vidas = VidasIniciales;
             ConexionMataGuardias.Vidas = VidasIniciales;
             Cargar(escena);
         }
@@ -81,6 +87,7 @@ namespace Platybytes.Comun
         {
             SceneManager.sceneLoaded += AlCargarEscena;
             ConexionPartida.AlTerminar += AlTerminarRescataLaLlave;
+            ConexionPetaDrones.AlTerminar += AlTerminarPetaDrones;
             ConexionMataGuardias.AlTerminar += AlTerminarMataGuardias;
         }
 
@@ -88,6 +95,7 @@ namespace Platybytes.Comun
         {
             SceneManager.sceneLoaded -= AlCargarEscena;
             ConexionPartida.AlTerminar -= AlTerminarRescataLaLlave;
+            ConexionPetaDrones.AlTerminar -= AlTerminarPetaDrones;
             ConexionMataGuardias.AlTerminar -= AlTerminarMataGuardias;
         }
 
@@ -111,6 +119,10 @@ namespace Platybytes.Comun
             {
                 // Le pasamos al laberinto las vidas que le quedan al jugador
                 ConexionPartida.Vidas = vidas;
+            }
+            else if (escena.name == EscenaPetaDrones)
+            {
+                ConexionPetaDrones.Vidas = vidas;
             }
             else if (escena.name == EscenaMataGuardias)
             {
@@ -152,7 +164,7 @@ namespace Platybytes.Comun
 
             if (superado)
             {
-                Cargar(EscenaMataGuardias); // siguiente prueba
+                Cargar(EscenaPetaDrones); // siguiente prueba: los drones del perímetro
             }
             else if (vidas > 0)
             {
@@ -164,7 +176,27 @@ namespace Platybytes.Comun
             }
         }
 
-        // Prueba 3: Mata Guardias AR
+        // Prueba 3: Peta Drones VR
+        void AlTerminarPetaDrones(bool superado, int puntosPrueba)
+        {
+            vidas = ConexionPetaDrones.Vidas; // cada 3 drones que explotan quitan una vida
+            puntos += puntosPrueba;
+
+            if (superado)
+            {
+                Cargar(EscenaMataGuardias); // siguiente prueba: la torre de control
+            }
+            else if (vidas > 0)
+            {
+                Cargar(EscenaPetaDrones); // repetir la prueba con las vidas que quedan
+            }
+            else
+            {
+                TerminarPartida(false);
+            }
+        }
+
+        // Prueba 4: Mata Guardias AR
         void AlTerminarMataGuardias(bool superado, int puntosPrueba)
         {
             vidas = ConexionMataGuardias.Vidas; // cada disparo de un guardia quita una vida
@@ -172,6 +204,8 @@ namespace Platybytes.Comun
 
             if (superado)
             {
+                // Prueba 5: Prison Run. Cuando exista y esté en la build, habrá que conectarla aquí
+                // como las demás (vidas y AlTerminar). Mientras tanto, la fuga termina en este punto.
                 TerminarPartida(true);
             }
             else if (vidas > 0)

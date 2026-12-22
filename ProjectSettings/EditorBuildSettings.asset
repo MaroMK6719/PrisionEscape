@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Platybytes/RescataLaLlave/Escena/RescataLaLlave.unity
     guid: fd0ee69c554c2e648ad03617d3db1f86
   - enabled: 1
+    path: Assets/Platybytes/PetaDrones/Escena/PetaDrones.unity
+    guid: c67f656a91c5e774aaca2bb99fbbc6c5
+  - enabled: 1
     path: Assets/Platybytes/MataGuardias/Escena/MataGuardias.unity
     guid: 40d9a043834ce5c4a89f047cc2d0e127
   m_configObjects:

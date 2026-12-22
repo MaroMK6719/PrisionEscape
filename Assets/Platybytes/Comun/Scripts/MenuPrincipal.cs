@@ -46,17 +46,17 @@ namespace Platybytes.Comun
             }
 
             // Botones
-            Boton("JUGAR", Amarillo, Oscuro, 84, new Vector2(0, 30), new Vector2(760, 190), FlujoPartida.EmpezarPartida);
+            Boton("JUGAR", Amarillo, Oscuro, 84, new Vector2(0, 70), new Vector2(760, 170), FlujoPartida.EmpezarPartida);
 
-            Texto("Probar una prueba suelta", 38, new Color(1, 1, 1, 0.7f), new Vector2(0, -130), new Vector2(1000, 60));
-            Boton("1 · Press the Button!", Gris, Color.white, 52, new Vector2(0, -240), new Vector2(760, 140),
-                () => FlujoPartida.ProbarMinijuego(FlujoPartida.EscenaPressTheButton));
-            Boton("2 · Rescata la llave", Gris, Color.white, 52, new Vector2(0, -390), new Vector2(760, 140),
-                () => FlujoPartida.ProbarMinijuego(FlujoPartida.EscenaRescataLaLlave));
-            Boton("3 · Mata Guardias (AR)", Gris, Color.white, 52, new Vector2(0, -540), new Vector2(760, 140),
-                () => FlujoPartida.ProbarMinijuego(FlujoPartida.EscenaMataGuardias));
+            // Las pruebas, en el orden de la historia de la fuga (GDD)
+            Texto("Probar una prueba suelta", 38, new Color(1, 1, 1, 0.7f), new Vector2(0, -70), new Vector2(1000, 60));
+            BotonPrueba("1 · Press the Button!", FlujoPartida.EscenaPressTheButton, -170);
+            BotonPrueba("2 · Rescata la llave", FlujoPartida.EscenaRescataLaLlave, -295);
+            BotonPrueba("3 · Peta Drones (VR)", FlujoPartida.EscenaPetaDrones, -420);
+            BotonPrueba("4 · Mata Guardias (AR)", FlujoPartida.EscenaMataGuardias, -545);
+            BotonPrueba("5 · Prison Run", FlujoPartida.EscenaPrisonRun, -670);
 
-            Boton("SALIR", Oscuro, Color.white, 48, new Vector2(0, -740), new Vector2(420, 110), Salir);
+            Boton("SALIR", Oscuro, Color.white, 48, new Vector2(0, -820), new Vector2(420, 100), Salir);
         }
 
         void Salir()
@@ -132,7 +132,19 @@ namespace Platybytes.Comun
             return t;
         }
 
-        void Boton(string etiqueta, Color colorFondo, Color colorTexto, int tamano, Vector2 posicion, Vector2 medida, UnityAction alPulsar)
+        // Botón de una prueba suelta. Si la escena todavía no está en la build (por ejemplo, Prison Run),
+        // el botón sale apagado con "(próximamente)" en vez de dar error al pulsarlo.
+        void BotonPrueba(string etiqueta, string escena, float y)
+        {
+            bool disponible = Application.CanStreamedLevelBeLoaded(escena);
+            Button b = Boton(disponible ? etiqueta : etiqueta + "  (próximamente)",
+                disponible ? Gris : new Color(0.17f, 0.18f, 0.2f), disponible ? Color.white : new Color(1, 1, 1, 0.4f),
+                disponible ? 50 : 42, new Vector2(0, y), new Vector2(760, 110),
+                () => FlujoPartida.ProbarMinijuego(escena));
+            b.interactable = disponible;
+        }
+
+        Button Boton(string etiqueta, Color colorFondo, Color colorTexto, int tamano, Vector2 posicion, Vector2 medida, UnityAction alPulsar)
         {
             Image img = new GameObject("Boton " + etiqueta, typeof(RectTransform)).AddComponent<Image>();
             img.transform.SetParent(raiz, false);
@@ -146,6 +158,7 @@ namespace Platybytes.Comun
             Text t = Texto(etiqueta, tamano, colorTexto, Vector2.zero, medida);
             t.transform.SetParent(img.transform, false);
             t.rectTransform.anchoredPosition = Vector2.zero;
+            return boton;
         }
     }
 }

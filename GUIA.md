@@ -14,6 +14,7 @@ Repositorio común del equipo: aquí está el **proyecto de Unity completo** con
 Assets/Platybytes/
 ├── Comun/               Menú principal y flujo de la partida (escena Menu.unity)
 ├── PressTheButton/      Minijuego de las flechas (script + escena PressTheButton.unity)
+├── PetaDrones/          Minijuego de realidad virtual (scripts + escena)
 ├── MataGuardias/        Minijuego de realidad aumentada (scripts + menú del editor)
 └── RescataLaLlave/      Minijuego del laberinto (scripts + menú del editor)
 ProjectSettings/         Configuración común del proyecto
@@ -32,10 +33,10 @@ Packages/                Paquetes del proyecto (URP, Input System, TextMeshPro..
 
 ## 2. Jugar la partida completa (menú)
 
-1. La primera vez, pulsa **Platybytes > Menú > Crear escena del menú**. Crea la escena `Menu`, la de Rescata la llave si faltaba, y ordena las escenas de la build: **Menu**, **PressTheButton**, **RescataLaLlave**, **MataGuardias**.
+1. La primera vez, pulsa **Platybytes > Menú > Crear escena del menú**. Crea la escena `Menu`, la de Rescata la llave si faltaba, y ordena las escenas de la build: **Menu**, **PressTheButton**, **RescataLaLlave**, **PetaDrones**, **MataGuardias** (y **PrisonRun** cuando exista).
 2. Con la escena `Menu` abierta, pulsa **Play** y después **JUGAR**.
 
-La partida va así: **Press the Button!** → botón «Siguiente prueba» → **Rescata la llave** → **Mata Guardias AR** → vuelta al menú con el resultado. Hay **3 vidas para toda la partida**: cada fallo en las flechas, cada guardia del laberinto y cada disparo de los guardias en AR quita una. Desde el menú también se puede probar cada minijuego por separado.
+La partida sigue el orden de la historia de la fuga: **1. Press the Button!** (abrir la celda) → **2. Rescata la llave** (la llave del tejado) → **3. Peta Drones VR** (los drones del perímetro) → **4. Mata Guardias AR** (la torre de control) → **5. Prison Run** (la huida, cuando esté hecho) → vuelta al menú con el resultado. Hay **3 vidas para toda la partida**.
 
 ## 3. Probar cada minijuego por separado
 
