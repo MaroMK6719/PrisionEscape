@@ -56,7 +56,7 @@ namespace Platybytes.Comun.EditorTools
             AssetDatabase.Refresh();
             EditorSceneManager.OpenScene(RutaMenu);
             EditorUtility.DisplayDialog("Prison Escape",
-                "Escena del menú lista y escenas ordenadas en la build:\n\n1. Menu\n2. PressTheButton\n3. RescataLaLlave\n4. PetaDrones\n5. MataGuardias\n6. PrisonRun (cuando exista)\n\nPulsa Play para jugar la partida completa.",
+                "Escena del menú lista y escenas ordenadas en la build:\n\n1. Menu\n2. PressTheButton\n3. RescataLaLlave\n4. PetaDrones\n5. MataGuardias\n6. PrisonRun\n\nPulsa Play para jugar la partida completa.",
                 "¡Vamos!");
         }
     }

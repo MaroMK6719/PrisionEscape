@@ -9,6 +9,7 @@ using Platybytes.Drones;
 using Platybytes.Guardias;
 using Platybytes.Llave;
 using Platybytes.Minijuegos;
+using Platybytes.PrisonRun;
 
 namespace Platybytes.Comun
 {
@@ -16,7 +17,7 @@ namespace Platybytes.Comun
     //
     // Orden de la historia (GDD): Menú -> 1. Press the Button! (abrir la celda) -> 2. Rescata la llave (llave del tejado)
     // -> 3. Peta Drones VR (drones del perímetro) -> 4. Mata Guardias AR (torre de control) -> 5. Prison Run (huida) -> Menú.
-    // Prison Run todavía no existe: hasta conectarlo, la partida termina tras Mata Guardias.
+    // Prison Run (Lluís) tiene una sola vida: si te pillan ahí, la fuga termina aunque queden vidas.
     //
     // Al acabar cada prueba aparece una pantalla intermedia con la historia y botones para seguir,
     // reintentar o VOLVER AL MENÚ. También sale al probar una prueba suelta desde el menú.
@@ -31,8 +32,8 @@ namespace Platybytes.Comun
         public const string EscenaMataGuardias = "MataGuardias";
         public const string EscenaPrisonRun = "PrisonRun";
 
-        // Orden de la partida. Cuando Prison Run esté conectado, se añade al final de esta lista.
-        static readonly string[] Orden = { EscenaPressTheButton, EscenaRescataLaLlave, EscenaPetaDrones, EscenaMataGuardias };
+        // Orden de la partida
+        static readonly string[] Orden = { EscenaPressTheButton, EscenaRescataLaLlave, EscenaPetaDrones, EscenaMataGuardias, EscenaPrisonRun };
 
         // Texto de la historia que se lee ANTES de cada prueba (pantallas intermedias del GDD)
         static readonly Dictionary<string, string> Historia = new Dictionary<string, string>
@@ -123,6 +124,7 @@ namespace Platybytes.Comun
             ConexionPartida.AlTerminar += AlTerminarRescataLaLlave;
             ConexionPetaDrones.AlTerminar += AlTerminarPetaDrones;
             ConexionMataGuardias.AlTerminar += AlTerminarMataGuardias;
+            ConexionPrisonRun.AlTerminar += AlTerminarPrisonRun;
         }
 
         void OnDisable()
@@ -131,6 +133,7 @@ namespace Platybytes.Comun
             ConexionPartida.AlTerminar -= AlTerminarRescataLaLlave;
             ConexionPetaDrones.AlTerminar -= AlTerminarPetaDrones;
             ConexionMataGuardias.AlTerminar -= AlTerminarMataGuardias;
+            ConexionPrisonRun.AlTerminar -= AlTerminarPrisonRun;
         }
 
         void AlCargarEscena(Scene escena, LoadSceneMode modo)
@@ -168,6 +171,12 @@ namespace Platybytes.Comun
         void AlTerminarMataGuardias(bool superado, int puntosPrueba)
         {
             PruebaTerminada(EscenaMataGuardias, superado, puntosPrueba, ConexionMataGuardias.Vidas);
+        }
+
+        // Prison Run no da puntos y tiene una sola vida: si te pillan, se acaba la fuga
+        void AlTerminarPrisonRun(bool superado)
+        {
+            PruebaTerminada(EscenaPrisonRun, superado, 0, superado ? vidas : 0);
         }
 
         // ---------------- Pantalla al acabar cada prueba ----------------
@@ -213,7 +222,10 @@ namespace Platybytes.Comun
             }
             else
             {
-                MostrarPantalla("¡FUGA FALLIDA!", Rojo, "Te has quedado sin vidas y vuelves a la celda." + marcador,
+                string motivo = escena == EscenaPrisonRun
+                    ? "Te han cazado en plena huida y vuelves a la celda."
+                    : "Te has quedado sin vidas y vuelves a la celda.";
+                MostrarPantalla("¡FUGA FALLIDA!", Rojo, motivo + marcador,
                     new Opcion("MENÚ", () => TerminarPartida(false), true));
             }
         }

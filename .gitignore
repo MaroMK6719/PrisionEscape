@@ -39,3 +39,6 @@ Thumbs.db
 
 # Temporales de Unity
 .utmp/
+
+# Informe de actualización de Visual Studio
+UpgradeLog*.htm

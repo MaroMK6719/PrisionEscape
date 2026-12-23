@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Platybytes/MataGuardias/Escena/MataGuardias.unity
     guid: 40d9a043834ce5c4a89f047cc2d0e127
+  - enabled: 1
+    path: Assets/Platybytes/PrisonRun/Escena/PrisonRun.unity
+    guid: 800a1294e0ffc0e4ab2b0bbe8c975978
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 792d4ce6cc5064c488db558474304773, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
