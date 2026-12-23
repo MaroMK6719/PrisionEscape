@@ -275,7 +275,7 @@ namespace Platybytes.Llave
             Type tipo = Type.GetType(
                 "UnityEngine.Rendering.Universal.Light2D, Unity.RenderPipelines.Universal.2D.Runtime");
             if (tipo == null) return;
-            if (UnityEngine.Object.FindFirstObjectByType(tipo) != null) return;
+            if (UnityEngine.Object.FindAnyObjectByType(tipo) != null) return;
 
             GameObject go = new GameObject("Luz global 2D");
             Component luz = go.AddComponent(tipo);
@@ -329,7 +329,7 @@ namespace Platybytes.Llave
 
         static void AsegurarEventSystem()
         {
-            if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() != null) return;
+            if (UnityEngine.Object.FindAnyObjectByType<EventSystem>() != null) return;
             GameObject es = new GameObject("EventSystem");
             es.AddComponent<EventSystem>();
             es.AddComponent<InputSystemUIInputModule>();

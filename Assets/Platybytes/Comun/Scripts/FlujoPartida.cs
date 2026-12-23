@@ -230,6 +230,18 @@ namespace Platybytes.Comun
             }
         }
 
+        string Vidas()
+        {
+            string texto = "";
+
+            for (int i = 0; i < VidasIniciales; i++)
+            {
+                texto += i < vidas ? "●" : "○";
+            }
+
+            return texto;
+        }
+
         // Abandona la partida (o la prueba suelta) sin guardar resultado
         void VolverAlMenu()
         {
