@@ -56,31 +56,7 @@ namespace Platybytes.Comun
             BotonPrueba("4 · Mata Guardias (AR)", FlujoPartida.EscenaMataGuardias, -545);
             BotonPrueba("5 · Prison Run", FlujoPartida.EscenaPrisonRun, -670);
 
-<<<<<<< Updated upstream
-            Boton("SALIR", Oscuro, Color.white, 48, new Vector2(0, -820), new Vector2(420, 100), Salir);
-=======
-            Boton("2 · Rescata la llave", Gris, Color.white, 46,
-                new Vector2(0, -360), new Vector2(760, 110),
-                () => FlujoPartida.ProbarMinijuego(
-                    FlujoPartida.EscenaRescataLaLlave));
-
-            Boton("3 · Mata Guardias (AR)", Gris, Color.white, 46,
-                new Vector2(0, -490), new Vector2(760, 110),
-                () => FlujoPartida.ProbarMinijuego(
-                    FlujoPartida.EscenaMataGuardias));
-
-            Boton("4 · Peta Drones", Gris, Color.white, 46,
-                new Vector2(0, -620), new Vector2(760, 110),
-                () => FlujoPartida.ProbarMinijuego(
-                    FlujoPartida.EscenaPetaDrones));
-
-            Boton("5 · Prison Run", Gris, Color.white, 46,
-                new Vector2(0, -750), new Vector2(760, 110),
-                () => FlujoPartida.ProbarMinijuego(
-                    FlujoPartida.EscenaPrisonRun));
-
             Boton("SALIR", Oscuro, Color.white, 48, new Vector2(0, -740), new Vector2(420, 110), Salir);
->>>>>>> Stashed changes
         }
 
         void Salir()

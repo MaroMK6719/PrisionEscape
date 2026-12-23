@@ -28,7 +28,6 @@ namespace Platybytes.Comun
         public const string EscenaMenu = "Menu";
         public const string EscenaPressTheButton = "PressTheButton";
         public const string EscenaRescataLaLlave = "RescataLaLlave";
-        public const string EscenaPetaDrones = "PetaDrones";
         public const string EscenaMataGuardias = "MataGuardias";
         public const string EscenaPetaDrones = "PetaDrones";
         public const string EscenaPrisonRun = "PrisonRun";
@@ -229,55 +228,6 @@ namespace Platybytes.Comun
                 MostrarPantalla("¡FUGA FALLIDA!", Rojo, motivo + marcador,
                     new Opcion("MENÚ", () => TerminarPartida(false), true));
             }
-        }
-
-<<<<<<< Updated upstream
-        string Vidas()
-        {
-            string texto = "";
-            for (int i = 0; i < VidasIniciales; i++) texto += i < vidas ? "●" : "○";
-            return texto;
-=======
-
-        // Prueba 3: Mata Guardias AR
-        void AlTerminarMataGuardias(bool superado, int puntosPrueba)
-        {
-            vidas = ConexionMataGuardias.Vidas;
-            puntos += puntosPrueba;
-
-            if (superado)
-            {
-                Cargar(EscenaPetaDrones); // siguiente prueba
-            }
-            else if (vidas > 0)
-            {
-                Cargar(EscenaMataGuardias);
-            }
-            else
-            {
-                TerminarPartida(false);
-            }
-        }
-
-
-        void AlTerminarPetaDrones(bool superado, int puntosPrueba)
-        {
-            vidas = ConexionMataGuardias.Vidas;
-            puntos += puntosPrueba;
-
-            if (superado)
-            {
-                Cargar(EscenaPrisonRun);
-            }
-            else if (vidas > 0)
-            {
-                Cargar(EscenaPetaDrones);
-            }
-            else
-            {
-                TerminarPartida(false);
-            }
->>>>>>> Stashed changes
         }
 
         // Abandona la partida (o la prueba suelta) sin guardar resultado
