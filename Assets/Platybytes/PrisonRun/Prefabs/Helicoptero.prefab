@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7311888685943314376}
   - component: {fileID: 5494335269683419106}
   - component: {fileID: 2459666768826853775}
+  - component: {fileID: -1776643316852812186}
   m_Layer: 0
   m_Name: Helicoptero
   m_TagString: Untagged
@@ -106,4 +107,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Platybytes.PrisonRun.HelicopteroPrisonRun
   tiempoAviso: 1.6
+  tiempoAvisoFinal: 1.1
   duracionDisparo: 0.35
+--- !u!114 &-1776643316852812186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5148521897982114430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 521ef8528ca20a04fbc4b0fb3b260c37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Platybytes.PrisonRun.VisualPrisonRun
+  spriteVisual: {fileID: 3306330277376591032, guid: 8317f90f0641f934abd3c606bc764634, type: 3}
+  anchoRelativo: 1
+  anclarAlSuelo: 1

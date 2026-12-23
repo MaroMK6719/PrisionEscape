@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 using Platybytes.Guardias;
 using Platybytes.Llave;
 using Platybytes.Minijuegos;
+using Platybytes.PrisonRun;
 
 namespace Platybytes.Comun
 {
@@ -19,6 +20,7 @@ namespace Platybytes.Comun
         public const string EscenaPressTheButton = "PressTheButton";
         public const string EscenaRescataLaLlave = "RescataLaLlave";
         public const string EscenaMataGuardias = "MataGuardias";
+        public const string EscenaPrisonRun = "PrisonRun";
 
         public const int VidasIniciales = 3;
         const string ClaveRecord = "PrisonEscape.Record";
@@ -82,6 +84,7 @@ namespace Platybytes.Comun
             SceneManager.sceneLoaded += AlCargarEscena;
             ConexionPartida.AlTerminar += AlTerminarRescataLaLlave;
             ConexionMataGuardias.AlTerminar += AlTerminarMataGuardias;
+            ConexionPrisonRun.AlTerminar += AlTerminarPrisonRun;
         }
 
         void OnDisable()
@@ -89,6 +92,7 @@ namespace Platybytes.Comun
             SceneManager.sceneLoaded -= AlCargarEscena;
             ConexionPartida.AlTerminar -= AlTerminarRescataLaLlave;
             ConexionMataGuardias.AlTerminar -= AlTerminarMataGuardias;
+            ConexionPrisonRun.AlTerminar -= AlTerminarPrisonRun;
         }
 
         void AlCargarEscena(Scene escena, LoadSceneMode modo)
@@ -167,21 +171,28 @@ namespace Platybytes.Comun
         // Prueba 3: Mata Guardias AR
         void AlTerminarMataGuardias(bool superado, int puntosPrueba)
         {
-            vidas = ConexionMataGuardias.Vidas; // cada disparo de un guardia quita una vida
+            vidas = ConexionMataGuardias.Vidas;
             puntos += puntosPrueba;
 
             if (superado)
             {
-                TerminarPartida(true);
+                Cargar(EscenaPrisonRun);
             }
             else if (vidas > 0)
             {
-                Cargar(EscenaMataGuardias); // repetir la prueba con las vidas que quedan
+                Cargar(EscenaMataGuardias);
             }
             else
             {
                 TerminarPartida(false);
             }
+        }
+
+        void AlTerminarPrisonRun(bool superado)
+        // Prison Run tiene una sola vida
+        // su resultado cierra la partida completa.    
+        {
+            TerminarPartida(superado);
         }
 
         // ---------------- Final ----------------

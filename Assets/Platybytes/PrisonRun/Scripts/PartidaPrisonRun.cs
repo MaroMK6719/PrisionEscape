@@ -130,6 +130,13 @@ namespace Platybytes.PrisonRun
         {
             if (!Terminada || reiniciando) return;
 
+            if (ConexionPrisonRun.HayPartidaConectada)
+            {
+                reiniciando = true;
+                ConexionPrisonRun.Terminar(Victoria);
+                return;
+            }
+
             int indiceEscena = gameObject.scene.buildIndex;
 
             if (indiceEscena < 0)
@@ -143,6 +150,14 @@ namespace Platybytes.PrisonRun
 
             reiniciando = true;
             SceneManager.LoadScene(indiceEscena);
+        }
+
+        public void VolverAlMenu()
+        {
+            if (ConexionPrisonRun.HayPartidaConectada) return;
+            if (!Application.CanStreamedLevelBeLoaded("Menu")) return;
+
+            SceneManager.LoadScene("Menu");
         }
     }
 }

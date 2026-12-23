@@ -15,6 +15,9 @@ namespace Platybytes.PrisonRun
         [Header("Pantallas")]
         [SerializeField] GameObject panelInicio;
         [SerializeField] GameObject botonReintentar;
+        [SerializeField] GameObject botonMenu;
+
+        TextMeshProUGUI etiquetaBotonFinal;
 
         void Start()
         {
@@ -27,11 +30,18 @@ namespace Platybytes.PrisonRun
                     this);
 
                 enabled = false;
+                return;
             }
+
+            etiquetaBotonFinal =
+                botonReintentar.GetComponentInChildren<TextMeshProUGUI>(
+                    true);
         }
 
         void LateUpdate()
         {
+            bool conectada = ConexionPrisonRun.HayPartidaConectada;
+
             textoTiempo.text =
                 "TIEMPO: " + Mathf.CeilToInt(partida.TiempoRestante);
 
@@ -46,6 +56,21 @@ namespace Platybytes.PrisonRun
                 == PartidaPrisonRun.EstadoPartida.Preparado);
 
             botonReintentar.SetActive(partida.Terminada);
+
+            if (etiquetaBotonFinal != null)
+            {
+                etiquetaBotonFinal.text = conectada
+                    ? "VER RESULTADO"
+                    : "REINTENTAR";
+            }
+
+            if (botonMenu != null)
+            {
+                botonMenu.SetActive(
+                    partida.Terminada
+                    && !conectada
+                    && Application.CanStreamedLevelBeLoaded("Menu"));
+            }
 
             switch (partida.EstadoActual)
             {

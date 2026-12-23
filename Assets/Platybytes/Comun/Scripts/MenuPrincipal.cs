@@ -49,12 +49,26 @@ namespace Platybytes.Comun
             Boton("JUGAR", Amarillo, Oscuro, 84, new Vector2(0, 30), new Vector2(760, 190), FlujoPartida.EmpezarPartida);
 
             Texto("Probar una prueba suelta", 38, new Color(1, 1, 1, 0.7f), new Vector2(0, -130), new Vector2(1000, 60));
-            Boton("1 · Press the Button!", Gris, Color.white, 52, new Vector2(0, -240), new Vector2(760, 140),
-                () => FlujoPartida.ProbarMinijuego(FlujoPartida.EscenaPressTheButton));
-            Boton("2 · Rescata la llave", Gris, Color.white, 52, new Vector2(0, -390), new Vector2(760, 140),
-                () => FlujoPartida.ProbarMinijuego(FlujoPartida.EscenaRescataLaLlave));
-            Boton("3 · Mata Guardias (AR)", Gris, Color.white, 52, new Vector2(0, -540), new Vector2(760, 140),
-                () => FlujoPartida.ProbarMinijuego(FlujoPartida.EscenaMataGuardias));
+            
+            Boton("1 · Press the Button!", Gris, Color.white, 46,
+                new Vector2(0, -230), new Vector2(760, 110),
+                () => FlujoPartida.ProbarMinijuego(
+                    FlujoPartida.EscenaPressTheButton));
+
+            Boton("2 · Rescata la llave", Gris, Color.white, 46,
+                new Vector2(0, -360), new Vector2(760, 110),
+                () => FlujoPartida.ProbarMinijuego(
+                    FlujoPartida.EscenaRescataLaLlave));
+
+            Boton("3 · Mata Guardias (AR)", Gris, Color.white, 46,
+                new Vector2(0, -490), new Vector2(760, 110),
+                () => FlujoPartida.ProbarMinijuego(
+                    FlujoPartida.EscenaMataGuardias));
+
+            Boton("4 · Prison Run", Gris, Color.white, 46,
+                new Vector2(0, -620), new Vector2(760, 110),
+                () => FlujoPartida.ProbarMinijuego(
+                    FlujoPartida.EscenaPrisonRun));
 
             Boton("SALIR", Oscuro, Color.white, 48, new Vector2(0, -740), new Vector2(420, 110), Salir);
         }
