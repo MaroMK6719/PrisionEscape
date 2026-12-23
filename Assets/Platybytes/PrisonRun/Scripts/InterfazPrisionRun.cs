@@ -12,13 +12,19 @@ namespace Platybytes.PrisonRun
         [SerializeField] TextMeshProUGUI textoVida;
         [SerializeField] TextMeshProUGUI textoResultado;
 
+        [Header("Pantallas")]
+        [SerializeField] GameObject panelInicio;
+        [SerializeField] GameObject botonReintentar;
+
         void Start()
         {
             if (partida == null || textoTiempo == null
-                || textoVida == null || textoResultado == null)
+                || textoVida == null || textoResultado == null
+                || panelInicio == null || botonReintentar == null)
             {
                 Debug.LogError(
-                    "Faltan referencias en InterfazPrisonRun.", this);
+                    "Faltan referencias en InterfazPrisonRun.",
+                    this);
 
                 enabled = false;
             }
@@ -26,21 +32,37 @@ namespace Platybytes.PrisonRun
 
         void LateUpdate()
         {
-            int segundos = Mathf.CeilToInt(partida.TiempoRestante);
-            textoTiempo.text = "TIEMPO: " + segundos;
+            textoTiempo.text =
+                "TIEMPO: " + Mathf.CeilToInt(partida.TiempoRestante);
 
-            bool conservaVida = partida.Jugando || partida.Victoria;
-            textoVida.text = conservaVida ? "VIDA: 1" : "VIDA: 0";
+            bool conservaVida =
+                !partida.Terminada || partida.Victoria;
 
-            if (partida.Jugando)
+            textoVida.text =
+                conservaVida ? "VIDA: 1" : "VIDA: 0";
+
+            panelInicio.SetActive(
+                partida.EstadoActual
+                == PartidaPrisonRun.EstadoPartida.Preparado);
+
+            botonReintentar.SetActive(partida.Terminada);
+
+            switch (partida.EstadoActual)
             {
-                textoResultado.text = "";
-            }
-            else
-            {
-                textoResultado.text = partida.Victoria
-                    ? "¡HAS ESCAPADO!"
-                    : "¡PILLADO!";
+                case PartidaPrisonRun.EstadoPartida.CuentaAtras:
+                    textoResultado.text =
+                        partida.CuentaAtras.ToString();
+                    break;
+
+                case PartidaPrisonRun.EstadoPartida.Terminado:
+                    textoResultado.text = partida.Victoria
+                        ? "¡HAS ESCAPADO!"
+                        : "¡PILLADO!";
+                    break;
+
+                default:
+                    textoResultado.text = "";
+                    break;
             }
         }
     }
