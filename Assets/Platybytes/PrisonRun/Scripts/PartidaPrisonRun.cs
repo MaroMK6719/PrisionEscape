@@ -13,6 +13,7 @@ namespace Platybytes.PrisonRun
 
         public bool Jugando { get; private set; }
         public float TiempoRestante { get; private set; }
+        public bool Victoria { get; private set; }
 
         void Start()
         {
@@ -49,7 +50,8 @@ namespace Platybytes.PrisonRun
         {
             // Evita terminar o registrar el resultado varias veces.
             if (!Jugando) return;
-
+            
+            Victoria = victoria;
             Jugando = false;
             jugador.enabled = false;
 

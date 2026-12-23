@@ -17,6 +17,11 @@ namespace Platybytes.PrisonRun
 
         Rigidbody2D cuerpo;
 
+        public void Configurar(PartidaPrisonRun nuevaPartida)
+        {
+            partida = nuevaPartida;
+        }
+
         void Awake()
         {
             cuerpo = GetComponent<Rigidbody2D>();
