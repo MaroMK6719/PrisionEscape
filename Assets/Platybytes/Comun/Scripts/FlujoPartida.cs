@@ -1,6 +1,10 @@
-using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Platybytes.Drones;
 using Platybytes.Guardias;
 using Platybytes.Llave;
@@ -12,9 +16,11 @@ namespace Platybytes.Comun
     //
     // Orden de la historia (GDD): Menú -> 1. Press the Button! (abrir la celda) -> 2. Rescata la llave (llave del tejado)
     // -> 3. Peta Drones VR (drones del perímetro) -> 4. Mata Guardias AR (torre de control) -> 5. Prison Run (huida) -> Menú.
-    // Prison Run todavía no existe: mientras no esté en la build, la partida termina tras Mata Guardias.
-    // Se crea al pulsar JUGAR y desaparece al acabar la partida. Si se abre un minijuego directamente
-    // (o con los botones de "Probar"), no existe y cada minijuego funciona solo, en modo de prueba.
+    // Prison Run todavía no existe: hasta conectarlo, la partida termina tras Mata Guardias.
+    //
+    // Al acabar cada prueba aparece una pantalla intermedia con la historia y botones para seguir,
+    // reintentar o VOLVER AL MENÚ. También sale al probar una prueba suelta desde el menú.
+    // Si se abre la escena de un minijuego directamente en el editor, esto no existe y el minijuego funciona solo.
     public class FlujoPartida : MonoBehaviour
     {
         // Nombres de las escenas (tienen que estar en Build Profiles > Scene List)
@@ -25,8 +31,26 @@ namespace Platybytes.Comun
         public const string EscenaMataGuardias = "MataGuardias";
         public const string EscenaPrisonRun = "PrisonRun";
 
+        // Orden de la partida. Cuando Prison Run esté conectado, se añade al final de esta lista.
+        static readonly string[] Orden = { EscenaPressTheButton, EscenaRescataLaLlave, EscenaPetaDrones, EscenaMataGuardias };
+
+        // Texto de la historia que se lee ANTES de cada prueba (pantallas intermedias del GDD)
+        static readonly Dictionary<string, string> Historia = new Dictionary<string, string>
+        {
+            { EscenaRescataLaLlave, "La puerta de la celda se abre sin hacer ruido.\nYa estás en el pasillo: ahora necesitas la llave del tejado." },
+            { EscenaPetaDrones, "¡Tienes la llave!\nAl salir al tejado, los drones de vigilancia patrullan el perímetro. Derríbalos con la mirada." },
+            { EscenaMataGuardias, "Los drones han caído.\nDesde la torre de control, los guardias del patio te buscan. Noquéalos antes de que disparen." },
+            { EscenaPrisonRun, "La torre se ha quedado sin vigilancia.\nSolo queda una cosa: correr." },
+        };
+
         public const int VidasIniciales = 3;
         const string ClaveRecord = "PrisonEscape.Record";
+
+        static readonly Color Fondo = new Color(0.12f, 0.12f, 0.12f, 0.94f);
+        static readonly Color Amarillo = new Color32(255, 201, 60, 255);
+        static readonly Color Rojo = new Color32(230, 57, 70, 255);
+        static readonly Color Gris = new Color32(58, 63, 71, 255);
+        static readonly Color Oscuro = new Color32(30, 30, 30, 255);
 
         // Resultado de la última partida, para que lo enseñe el menú
         public static bool HayResultado;
@@ -41,13 +65,14 @@ namespace Platybytes.Comun
 
         static FlujoPartida instancia;
 
+        bool modoPrueba;      // true = una prueba suelta desde el menú (no hay partida)
         int vidas;
         int puntos;
-        int puntosPressTheButton; // se suman al pasar a la siguiente prueba
+        bool pantallaAbierta;
 
         // ---------------- Desde el menú ----------------
 
-        public static void EmpezarPartida()
+        static FlujoPartida Crear(bool prueba)
         {
             if (instancia == null)
             {
@@ -55,30 +80,39 @@ namespace Platybytes.Comun
                 instancia = go.AddComponent<FlujoPartida>();
                 DontDestroyOnLoad(go);
             }
-
+            instancia.modoPrueba = prueba;
             instancia.vidas = VidasIniciales;
             instancia.puntos = 0;
-            instancia.puntosPressTheButton = 0;
-            HayResultado = false;
-            Cargar(EscenaPressTheButton);
+            return instancia;
         }
 
-        // Abre un minijuego suelto, sin partida (modo de prueba)
+        public static void EmpezarPartida()
+        {
+            Crear(false);
+            HayResultado = false;
+            Cargar(Orden[0]);
+        }
+
+        // Abre un minijuego suelto (modo de prueba): al acabar se puede reintentar o volver al menú
         public static void ProbarMinijuego(string escena)
         {
-            if (instancia != null) Destroy(instancia.gameObject);
-            instancia = null;
-            ConexionPartida.Vidas = VidasIniciales;
-            ConexionPetaDrones.Vidas = VidasIniciales;
-            ConexionMataGuardias.Vidas = VidasIniciales;
+            Crear(true);
             Cargar(escena);
         }
 
         static void Cargar(string escena)
         {
-            // El laberinto se pone solo en horizontal; todo lo demás va en vertical
-            if (escena != EscenaRescataLaLlave) Screen.orientation = ScreenOrientation.Portrait;
+            // El laberinto y los drones se ponen solos en horizontal; todo lo demás va en vertical
+            if (escena != EscenaRescataLaLlave && escena != EscenaPetaDrones) Screen.orientation = ScreenOrientation.Portrait;
+            if (instancia != null) instancia.pantallaAbierta = false;
             SceneManager.LoadScene(escena);
+        }
+
+        static string Siguiente(string escena)
+        {
+            int i = System.Array.IndexOf(Orden, escena);
+            if (i < 0 || i + 1 >= Orden.Length) return null;
+            return Orden[i + 1];
         }
 
         // ---------------- Conexión con los minijuegos ----------------
@@ -101,129 +135,103 @@ namespace Platybytes.Comun
 
         void AlCargarEscena(Scene escena, LoadSceneMode modo)
         {
+            // Cada minijuego recibe las vidas que le quedan al jugador
             if (escena.name == EscenaPressTheButton)
             {
-                // El minijuego de Víctor avisa con dos eventos: Finished y NextRequested
+                // El minijuego de Víctor avisa con el evento Finished al enseñar su resultado
                 PressTheButtonGame juego = FindFirstObjectByType<PressTheButtonGame>();
-                if (juego != null)
-                {
-                    juego.Finished += AlTerminarPressTheButton;
-                    juego.NextRequested += AlPedirSiguientePrueba;
-                }
-                else
-                {
-                    Debug.LogWarning("FlujoPartida: no encuentro PressTheButtonGame en la escena " + escena.name);
-                }
+                if (juego != null) juego.Finished += AlTerminarPressTheButton;
+                else Debug.LogWarning("FlujoPartida: no encuentro PressTheButtonGame en la escena " + escena.name);
             }
-            else if (escena.name == EscenaRescataLaLlave)
-            {
-                // Le pasamos al laberinto las vidas que le quedan al jugador
-                ConexionPartida.Vidas = vidas;
-            }
-            else if (escena.name == EscenaPetaDrones)
-            {
-                ConexionPetaDrones.Vidas = vidas;
-            }
-            else if (escena.name == EscenaMataGuardias)
-            {
-                ConexionMataGuardias.Vidas = vidas;
-            }
+            else if (escena.name == EscenaRescataLaLlave) ConexionPartida.Vidas = vidas;
+            else if (escena.name == EscenaPetaDrones) ConexionPetaDrones.Vidas = vidas;
+            else if (escena.name == EscenaMataGuardias) ConexionMataGuardias.Vidas = vidas;
         }
 
-        // Prueba 1: Press the Button!
+        // Press the Button! no lleva vidas propias: un fallo quita una vida aquí
         void AlTerminarPressTheButton(bool gano, int puntosPrueba)
         {
-            if (gano)
+            int vidasDespues = gano ? vidas : vidas - 1;
+            PruebaTerminada(EscenaPressTheButton, gano, puntosPrueba, vidasDespues);
+        }
+
+        void AlTerminarRescataLaLlave(bool superado, int puntosPrueba)
+        {
+            PruebaTerminada(EscenaRescataLaLlave, superado, puntosPrueba, ConexionPartida.Vidas);
+        }
+
+        void AlTerminarPetaDrones(bool superado, int puntosPrueba)
+        {
+            PruebaTerminada(EscenaPetaDrones, superado, puntosPrueba, ConexionPetaDrones.Vidas);
+        }
+
+        void AlTerminarMataGuardias(bool superado, int puntosPrueba)
+        {
+            PruebaTerminada(EscenaMataGuardias, superado, puntosPrueba, ConexionMataGuardias.Vidas);
+        }
+
+        // ---------------- Pantalla al acabar cada prueba ----------------
+
+        void PruebaTerminada(string escena, bool superado, int puntosPrueba, int vidasRestantes)
+        {
+            if (pantallaAbierta) return;
+            pantallaAbierta = true;
+
+            if (modoPrueba)
             {
-                // Se guardan y se suman al pulsar "Siguiente prueba" (por si repite la prueba antes)
-                puntosPressTheButton = puntosPrueba;
+                MostrarPantalla(superado ? "¡SUPERADO!" : "¡PILLADO!", superado ? Amarillo : Rojo,
+                    "Puntos: " + puntosPrueba,
+                    new Opcion("REINTENTAR", () => ProbarMinijuego(escena), true),
+                    new Opcion("MENÚ", VolverAlMenu, false));
                 return;
             }
 
-            vidas--;
-            Debug.Log("FlujoPartida: fallo en Press the Button. Vidas: " + vidas);
-            if (vidas <= 0)
-            {
-                // Sin vidas: se deja ver el mensaje de "¡ERROR!" un momento y se vuelve al menú
-                StartCoroutine(TerminarPartidaConRetraso(false, 2.5f));
-            }
-            // Con vidas, el jugador puede usar el botón de reintentar del propio minijuego
-        }
-
-        void AlPedirSiguientePrueba()
-        {
-            puntos += puntosPressTheButton;
-            Cargar(EscenaRescataLaLlave);
-        }
-
-        // Prueba 2: Rescata la llave
-        void AlTerminarRescataLaLlave(bool superado, int puntosPrueba)
-        {
-            vidas = ConexionPartida.Vidas; // los guardias pueden haber quitado vidas
+            vidas = Mathf.Max(0, vidasRestantes);
             puntos += puntosPrueba;
+            string marcador = "\n\n<size=44>Vidas: " + Vidas() + "     Puntos: " + puntos + "</size>";
 
             if (superado)
             {
-                Cargar(EscenaPetaDrones); // siguiente prueba: los drones del perímetro
+                string siguiente = Siguiente(escena);
+                if (siguiente == null)
+                {
+                    MostrarPantalla("¡HAS ESCAPADO!", Amarillo, "Has superado todas las pruebas de la fuga." + marcador,
+                        new Opcion("MENÚ", () => TerminarPartida(true), true));
+                }
+                else
+                {
+                    MostrarPantalla("¡PRUEBA SUPERADA!", Amarillo, Historia[siguiente] + marcador,
+                        new Opcion("SIGUIENTE PRUEBA", () => Cargar(siguiente), true),
+                        new Opcion("MENÚ", VolverAlMenu, false));
+                }
             }
             else if (vidas > 0)
             {
-                Cargar(EscenaRescataLaLlave); // repetir la prueba con las vidas que quedan
+                MostrarPantalla("¡PILLADO!", Rojo, "Los guardias casi te atrapan. Puedes volver a intentarlo." + marcador,
+                    new Opcion("REINTENTAR", () => Cargar(escena), true),
+                    new Opcion("MENÚ", VolverAlMenu, false));
             }
             else
             {
-                TerminarPartida(false);
+                MostrarPantalla("¡FUGA FALLIDA!", Rojo, "Te has quedado sin vidas y vuelves a la celda." + marcador,
+                    new Opcion("MENÚ", () => TerminarPartida(false), true));
             }
         }
 
-        // Prueba 3: Peta Drones VR
-        void AlTerminarPetaDrones(bool superado, int puntosPrueba)
+        string Vidas()
         {
-            vidas = ConexionPetaDrones.Vidas; // cada 3 drones que explotan quitan una vida
-            puntos += puntosPrueba;
-
-            if (superado)
-            {
-                Cargar(EscenaMataGuardias); // siguiente prueba: la torre de control
-            }
-            else if (vidas > 0)
-            {
-                Cargar(EscenaPetaDrones); // repetir la prueba con las vidas que quedan
-            }
-            else
-            {
-                TerminarPartida(false);
-            }
+            string texto = "";
+            for (int i = 0; i < VidasIniciales; i++) texto += i < vidas ? "●" : "○";
+            return texto;
         }
 
-        // Prueba 4: Mata Guardias AR
-        void AlTerminarMataGuardias(bool superado, int puntosPrueba)
+        // Abandona la partida (o la prueba suelta) sin guardar resultado
+        void VolverAlMenu()
         {
-            vidas = ConexionMataGuardias.Vidas; // cada disparo de un guardia quita una vida
-            puntos += puntosPrueba;
-
-            if (superado)
-            {
-                // Prueba 5: Prison Run. Cuando exista y esté en la build, habrá que conectarla aquí
-                // como las demás (vidas y AlTerminar). Mientras tanto, la fuga termina en este punto.
-                TerminarPartida(true);
-            }
-            else if (vidas > 0)
-            {
-                Cargar(EscenaMataGuardias); // repetir la prueba con las vidas que quedan
-            }
-            else
-            {
-                TerminarPartida(false);
-            }
-        }
-
-        // ---------------- Final ----------------
-
-        IEnumerator TerminarPartidaConRetraso(bool fuga, float segundos)
-        {
-            yield return new WaitForSeconds(segundos);
-            TerminarPartida(fuga);
+            HayResultado = false;
+            instancia = null;
+            Destroy(gameObject);
+            Cargar(EscenaMenu);
         }
 
         void TerminarPartida(bool fuga)
@@ -241,6 +249,102 @@ namespace Platybytes.Comun
             instancia = null;
             Destroy(gameObject);
             Cargar(EscenaMenu);
+        }
+
+        // ---------------- Construcción de la pantalla ----------------
+
+        struct Opcion
+        {
+            public string etiqueta;
+            public UnityAction accion;
+            public bool principal;
+
+            public Opcion(string etiqueta, UnityAction accion, bool principal)
+            {
+                this.etiqueta = etiqueta;
+                this.accion = accion;
+                this.principal = principal;
+            }
+        }
+
+        // Se dibuja encima del minijuego (en su escena: desaparece sola al cargar la siguiente)
+        void MostrarPantalla(string titulo, Color colorTitulo, string texto, params Opcion[] opciones)
+        {
+            if (FindFirstObjectByType<EventSystem>() == null)
+            {
+                GameObject es = new GameObject("EventSystem");
+                es.AddComponent<EventSystem>();
+                es.AddComponent<InputSystemUIInputModule>();
+            }
+
+            bool horizontal = Screen.width > Screen.height;
+            GameObject go = new GameObject("Pantalla entre pruebas");
+            Canvas canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 1000; // por encima de cualquier HUD de los minijuegos
+            CanvasScaler escalador = go.AddComponent<CanvasScaler>();
+            escalador.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            escalador.referenceResolution = horizontal ? new Vector2(1920, 1080) : new Vector2(1080, 1920);
+            escalador.matchWidthOrHeight = 0.5f;
+            go.AddComponent<GraphicRaycaster>();
+            Transform raiz = go.transform;
+
+            // Fondo que tapa el juego y bloquea los toques
+            Image fondo = new GameObject("Fondo", typeof(RectTransform)).AddComponent<Image>();
+            fondo.transform.SetParent(raiz, false);
+            fondo.color = Fondo;
+            fondo.rectTransform.anchorMin = Vector2.zero;
+            fondo.rectTransform.anchorMax = Vector2.one;
+            fondo.rectTransform.offsetMin = Vector2.zero;
+            fondo.rectTransform.offsetMax = Vector2.zero;
+
+            float y = horizontal ? 330 : 560;
+            Texto(raiz, titulo, horizontal ? 110 : 120, colorTitulo, new Vector2(0, y), new Vector2(1600, 170));
+            Texto(raiz, texto, 50, Color.white, new Vector2(0, horizontal ? 90 : 190), new Vector2(horizontal ? 1500 : 940, 420));
+
+            float yBoton = horizontal ? -200 : -260;
+            float paso = horizontal ? 170 : 220;
+            float ancho = horizontal ? 640 : 760;
+            for (int i = 0; i < opciones.Length; i++)
+            {
+                Opcion o = opciones[i];
+                Vector2 pos = horizontal && opciones.Length == 2
+                    ? new Vector2(i == 0 ? -350 : 350, yBoton)    // en horizontal, botones uno al lado del otro
+                    : new Vector2(0, yBoton - i * paso);
+                Boton(raiz, o.etiqueta, o.principal ? Amarillo : Gris, o.principal ? Oscuro : Color.white, pos, new Vector2(ancho, 170), o.accion);
+            }
+        }
+
+        static Text Texto(Transform padre, string contenido, int tamano, Color color, Vector2 posicion, Vector2 medida)
+        {
+            Text t = new GameObject("Texto", typeof(RectTransform)).AddComponent<Text>();
+            t.transform.SetParent(padre, false);
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.text = contenido;
+            t.fontSize = tamano;
+            t.fontStyle = FontStyle.Bold;
+            t.color = color;
+            t.alignment = TextAnchor.MiddleCenter;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.supportRichText = true;
+            t.raycastTarget = false;
+            t.rectTransform.anchoredPosition = posicion;
+            t.rectTransform.sizeDelta = medida;
+            return t;
+        }
+
+        static void Boton(Transform padre, string etiqueta, Color colorFondo, Color colorTexto, Vector2 posicion, Vector2 medida, UnityAction alPulsar)
+        {
+            Image img = new GameObject("Boton " + etiqueta, typeof(RectTransform)).AddComponent<Image>();
+            img.transform.SetParent(padre, false);
+            img.color = colorFondo;
+            img.rectTransform.anchoredPosition = posicion;
+            img.rectTransform.sizeDelta = medida;
+            Button b = img.gameObject.AddComponent<Button>();
+            b.onClick.AddListener(alPulsar);
+            Text t = Texto(img.transform, etiqueta, 60, colorTexto, Vector2.zero, medida);
+            t.rectTransform.anchoredPosition = Vector2.zero;
         }
     }
 }
