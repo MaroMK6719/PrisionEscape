@@ -15,6 +15,13 @@ namespace Platybytes.Llave
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
         static Font fuente;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarCache()
+        {
+            cache.Clear();
+            fuente = null;
+        }
+
         public static Font Fuente
         {
             get
@@ -32,7 +39,14 @@ namespace Platybytes.Llave
         // Se toman 4 muestras por píxel para suavizar los bordes.
         static Sprite Dibujar(string clave, int n, Func<float, float, Color> pintar, float pixelesPorUnidad = -1, Vector4 borde9 = default)
         {
-            if (cache.TryGetValue(clave, out Sprite guardado)) return guardado;
+            if (cache.TryGetValue(clave, out Sprite guardado))
+            {
+                if (guardado != null && guardado.texture != null)
+                    return guardado;
+
+                // Si Unity lo ha destruido, se generará de nuevo.
+                cache.Remove(clave);
+            }
 
             Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
             tex.wrapMode = TextureWrapMode.Clamp;
@@ -255,7 +269,11 @@ namespace Platybytes.Llave
         // En proyectos sin URP no hace nada, porque allí los sprites ya se ven sin luces.
         public static void AsegurarLuzGlobal2D()
         {
-            Type tipo = Type.GetType("UnityEngine.Rendering.Universal.Light2D, Unity.RenderPipelines.Universal.Runtime");
+            if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null)
+                return;
+
+            Type tipo = Type.GetType(
+                "UnityEngine.Rendering.Universal.Light2D, Unity.RenderPipelines.Universal.2D.Runtime");
             if (tipo == null) return;
             if (UnityEngine.Object.FindFirstObjectByType(tipo) != null) return;
 

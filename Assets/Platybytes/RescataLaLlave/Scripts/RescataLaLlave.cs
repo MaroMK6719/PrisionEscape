@@ -45,6 +45,8 @@ namespace Platybytes.Llave
         public static Vector2 Inclinacion { get; private set; }
         public float FuerzaMaxima { get { return Fuerza; } }
 
+        [SerializeField] Material materialSprites;
+
         // ---------------- Estado ----------------
         Camera camara;
         Canvas canvas;
@@ -297,15 +299,22 @@ namespace Platybytes.Llave
             return new Vector2(x - (anchoLaberinto - 1) / 2f, (altoLaberinto - 1) / 2f - y);
         }
 
-        GameObject CrearSprite(string nombre, Sprite sprite, Color color, Vector2 pos, int orden)
+        GameObject CrearSprite(
+            string nombre, Sprite sprite, Color color,
+            Vector2 pos, int orden)
         {
             GameObject go = new GameObject(nombre);
             go.transform.SetParent(raizNivel);
             go.transform.position = pos;
+
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.color = color;
             sr.sortingOrder = orden;
+
+            if (materialSprites != null)
+                sr.sharedMaterial = materialSprites;
+
             return go;
         }
 
